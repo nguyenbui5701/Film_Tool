@@ -1,0 +1,11 @@
+{
+  "defaults": {
+    "source_dir": "media",
+    "vietsub": true,
+    "subtitle_format": "template",
+    "project_name": "{job}_vietsub"
+  },
+  "jobs": [
+    "replace_with_job_id"
+  ]
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="film-token" content="__TOKEN__"><title>FilmDubLab</title>
+  <link rel="stylesheet" href="/app.css"><script defer src="/icons.js"></script><script defer src="/app.js"></script><script defer src="/ai-review.js"></script>
+</head>
+<body>
+<header><div><strong>FilmDubLab</strong><span class="tag">LOCAL</span></div><div class="open-bar"><select id="configs" aria-label="Cấu hình"></select><button id="open">Mở</button><button id="new">Video mới</button><button id="refresh" class="icon" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu"><i data-lucide="refresh-cw"></i></button></div></header>
+<div id="notice" role="status" hidden></div>
+<nav id="tabs" aria-label="Các bước">
+  <button data-tab="config" class="active">1. Cấu hình</button><button data-tab="ocr">2. OCR</button><button data-tab="dialogue">3. Dịch / Câu thoại</button><button data-tab="audio">4. Âm thanh</button><button data-tab="render">5. Render / CapCut</button>
+</nav>
+<main>
+<section id="config" class="view active">
+  <div class="heading"><h1>Cấu hình video</h1><span id="config-path" class="muted"></span></div>
+  <form id="config-form"><div class="form-grid" id="config-fields"></div><div class="actions"><button class="primary" type="submit"><i data-lucide="save"></i>Lưu cấu hình</button></div></form>
+</section>
+<section id="ocr" class="view">
+  <div class="heading"><h1>Nhận dạng phụ đề</h1><div class="actions"><button data-action="prepare"><i data-lucide="scan-line"></i>Chuẩn bị / tìm lane</button><button data-action="asr">ASR</button></div></div>
+  <div class="toolbar"><label>Lane <select id="lanes"></select></label><button id="save-lane">Chọn lane</button><a id="lane-report" target="_blank" rel="noopener">Xem vùng phụ đề</a><button class="primary" data-action="ocr"><i data-lucide="play"></i>Chạy OCR</button></div>
+  <div class="toolbar"><label>Audit <select id="audits"></select></label><button id="select-audit">Mở audit</button><button data-action="import-ocr">Import audit đã có</button><span id="job-warning" class="muted"></span></div>
+  <div class="toolbar"><label><input id="confirm-chinese" type="checkbox">Đây là hàng phụ đề Trung</label><button id="confirm-lane"><i data-lucide="check"></i>Xác nhận hàng Trung</button><button data-action="reanalyze-ocr"><i data-lucide="scan-line"></i>Phân tích lại audit</button><span id="lane-confirmed" class="muted"></span></div>
+  <div id="lane-images" class="lane-images"></div>
+  <div id="caption-groups"></div>
+  <details id="ai-exchange" open><summary>Review OCR bằng ChatGPT</summary>
+    <div class="toolbar"><button data-action="ai-review-export"><i data-lucide="download"></i>Xuất bộ review AI</button><select id="ai-exports" aria-label="Bộ review AI"></select><a id="ai-prompt" download>Prompt review</a><a id="ai-zip" download>ZIP ảnh và JSON</a></div>
+    <div class="toolbar"><label>Phạm vi <select id="ai-scope"><option value="warnings">Cần duyệt và cảnh báo</option><option value="all">Toàn bộ OCR</option></select></label><label>Số gói gửi <select id="ai-upload-count"><option value="2">2 gói ZIP</option><option value="1">1 gói ZIP</option></select></label></div>
+    <div id="ai-uploads" class="toolbar"></div>
+    <details><summary>Batch chi tiết</summary><div id="ai-batches"></div></details>
+    <div class="toolbar"><label>JSON review trả về <input id="ai-response" type="file" multiple accept=".json,application/json"></label><button id="ai-import">Nhập review AI</button></div>
+    <div class="toolbar"><label>Job mới <input id="ai-new-job" type="text"></label><button id="ai-publish">Tạo job từ review AI</button><button id="ai-open" hidden>Mở cấu hình job mới</button></div>
+  </details>
+  <div class="toolbar"><h2>Phân loại chữ</h2><label><input id="pending-only" type="checkbox" checked>Chỉ cần duyệt</label><input id="style-search" type="search" placeholder="Tìm ID hoặc chữ" aria-label="Tìm OCR"><span id="style-count"></span><button id="save-decisions" class="primary"><i data-lucide="check"></i>Lưu và tiếp tục</button></div>
+  <div id="style-list"></div><div id="style-pages" class="pagination"></div>
+</section>
+<section id="dialogue" class="view">
+  <div class="heading"><h1>Dịch và sửa câu thoại</h1><span id="row-mode" class="tag"></span></div>
+  <div id="publish-audit" class="toolbar" hidden><span>Bản sửa đang ở audit, chưa tạo job. Import audit trước khi Export; không chạy lại Paddle.</span><button data-action="import-ocr"><i data-lucide="check"></i>Import audit đã có</button></div>
+  <div class="toolbar"><button data-action="export"><i data-lucide="download"></i>Export request</button><a id="request-link" download>Tải request</a><a id="prompt-link" download>Tải prompt</a><label class="file-label">Bản dịch <input type="file" id="translation-file" accept=".json,application/json"></label><button id="import-translation">Import bản dịch</button></div>
+  <div class="work-area"><div class="data-area">
+    <div id="speech-reference-status" class="muted"></div>
+    <div id="caption-merge-suggestions"></div>
+    <div class="toolbar"><input id="line-search" type="search" placeholder="Tìm ID, chữ Trung / Việt" aria-label="Tìm câu"><label><input type="checkbox" id="issue-only">Chỉ có cảnh báo</label><button id="merge"><i data-lucide="combine"></i>Gộp đã chọn</button><button id="recheck"><i data-lucide="scan-text"></i>Recheck</button></div>
+    <div class="table-wrap"><table><thead><tr><th></th><th>ID / Thời gian</th><th>Nguyên văn / Lời Việt</th><th>WAV / Cảnh báo</th><th></th></tr></thead><tbody id="line-rows"></tbody></table></div><div id="line-pages" class="pagination"></div>
+  </div><aside><video id="source-video" controls preload="metadata"></video><div id="selected-time" class="muted"></div><audio id="line-audio" controls preload="none"></audio><div id="selected-details"></div></aside></div>
+</section>
+<section id="audio" class="view">
+  <div class="heading"><h1>Âm thanh</h1><span id="cast" class="tag"></span></div>
+  <div class="toolbar"><button class="primary" data-action="audio"><i data-lucide="mic"></i>Tạo âm thanh</button><button data-action="timing">Kiểm tra timing</button><button data-action="hybrid">Đối chiếu OCR / ASR</button></div>
+  <h2>Nhạc nền</h2><audio id="background-audio" controls preload="none"></audio><div class="actions"><button data-action="review-background"><i data-lucide="check-check"></i>Xác nhận nền sạch, hiệu ứng đạt</button></div>
+  <h2>Báo cáo</h2><div id="reports"></div>
+</section>
+<section id="render" class="view">
+  <div class="heading"><h1>Render và CapCut</h1></div>
+  <div id="ai-final" hidden><h2>Duyệt cuối bản AI</h2><p id="ai-final-status"></p>
+    <div id="ai-pending"></div>
+    <details><summary>Các quyết định AI: giữ, loại, sửa và gộp</summary><input id="ai-group-search" type="search" placeholder="Tìm chữ, OCR ID hoặc group" aria-label="Tìm quyết định AI"><div id="ai-groups"></div></details>
+    <div class="actions"><button id="ai-approve"><i data-lucide="check-check"></i>Xác nhận bản thoại, WAV và quyết định AI</button></div>
+  </div>
+  <div class="toolbar"><button data-action="render" class="primary"><i data-lucide="clapperboard"></i>Render</button><button id="rebuild"><i data-lucide="refresh-cw"></i>Dựng lại sau sửa</button><button data-action="package">Tạo package</button><button data-action="capcut">Tạo project CapCut</button></div>
+  <div class="toolbar"><span id="output-names"></span><button id="version-names">Dùng tên phiên bản mới</button></div>
+  <div class="work-area"><div><h2>Lỗi / Cảnh báo</h2><div id="render-issues"></div></div><aside><video id="render-video" controls preload="metadata"></video><p class="muted">Tiếng video gốc trong CapCut: bật.</p></aside></div>
+</section>
+</main>
+<footer><div class="toolbar"><strong id="task-state">Chưa chạy tác vụ</strong><span id="task-elapsed"></span><button id="stop" disabled><i data-lucide="square"></i>Dừng</button><button id="toggle-log">Log</button></div><pre id="log" aria-live="off"></pre><details><summary>Lịch sử tác vụ</summary><div id="history"></div></details></footer>
+<dialog id="edit-dialog"><form id="edit-form"><div class="heading"><h2 id="edit-title">Sửa câu</h2><button type="button" class="icon close-dialog" aria-label="Đóng" title="Đóng"><i data-lucide="x"></i></button></div><div id="edit-ids" class="muted"></div>
+<label>Phân loại<select name="caption_kind"><option value="speech">Subtitle / lời thoại</option><option value="narration">Lời dẫn</option><option value="screen-text">Screen-text / không đọc</option><option value="other-subtitle">Hàng phụ đề khác / bỏ qua</option></select></label>
+<label>Nguyên văn Trung<textarea name="original" required rows="2"></textarea></label><label>Lời đọc Việt<textarea name="spoken_vi" rows="2"></textarea></label><label>Phụ đề Việt<textarea name="subtitle_vi" rows="2"></textarea></label>
+<div class="form-grid"><label>Bắt đầu (giây)<input name="start" type="number" min="0" step="any" required></label><label>Kết thúc (giây)<input name="end" type="number" min="0" step="any" required></label></div><label><input name="dub" type="checkbox">Lồng tiếng</label>
+<div id="edit-error" class="warning" role="alert"></div><div class="actions"><button type="submit" id="apply-edit" class="primary">Áp dụng</button></div></form></dialog>
+</body></html>

@@ -1,0 +1,19 @@
+{
+  "video": "media/clip01.mp4",
+  "source_job": "clip01_source",
+  "ocr_job": "clip01_ocr",
+  "chinese_roi": [160, 868, 1600, 90],
+  "probe_seconds": 45,
+  "asr_reference": false,
+  "asr_language": "auto",
+  "request_file": "translation-request.json",
+  "translations_file": "translations.vi.json",
+  "render_name": "review_v1",
+  "max_tempo": 1.6,
+  "background_gain_db": -6,
+  "package_file": "capcut-input.review_v1.json",
+  "template_project": "%LOCALAPPDATA%/CapCut/User Data/Projects/com.lveditor.draft/Film Template",
+  "project_root": "%LOCALAPPDATA%/CapCut/User Data/Projects/com.lveditor.draft",
+  "project_name": "clip01-film",
+  "subtitle_placement": "template"
+}
